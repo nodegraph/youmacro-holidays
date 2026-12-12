@@ -29,35 +29,26 @@ body {
 }
 
 .scene {
-  position: relative;
-  width: 100vw;
-  height: 100svh;
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
 }
 
-/* Full-bleed log cabin photograph */
+/* Full-bleed undistorted log cabin photograph across every viewport & resize */
 .backdrop {
   position: absolute;
-  inset: -1.5%;
+  inset: 0;
   z-index: 0;
-  background-image: url("assets/holiday-cabin.jpg");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  transform: scale(1.01);
-  animation: gentle-settle 18s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes gentle-settle {
-  0% {
-    transform: scale(1.01) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.032) translate3d(-0.4%, -0.25%, 0);
-  }
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* Very light radial shading only in the upper-left sky & edges so the cabin and tree glow untouched */
@@ -410,10 +401,17 @@ body {
   outline-offset: 4px;
 }
 
-/* Portrait & tablet framing keeps the cabin, porch, and Christmas tree in view */
-@media (max-width: 900px) {
+/* Ultrawide monitors: keep cabin porch and Christmas tree cleanly framed */
+@media (min-aspect-ratio: 21/10) {
   .backdrop {
-    background-position: 64% center;
+    object-position: center 62%;
+  }
+}
+
+/* Narrower, square, and portrait windows: keep cabin, porch, and Christmas tree in view */
+@media (max-aspect-ratio: 6/5), (max-width: 900px) {
+  .backdrop {
+    object-position: 64% center;
   }
 
   .greeting {
@@ -424,7 +422,7 @@ body {
 
 @media (max-width: 560px) {
   .backdrop {
-    background-position: 68% center;
+    object-position: 68% center;
   }
 
   .greeting {
@@ -447,11 +445,6 @@ body {
 
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .backdrop {
-    animation: none;
-    transform: scale(1.01);
-  }
-
   .greeting {
     animation: none;
   }

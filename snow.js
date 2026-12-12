@@ -131,8 +131,13 @@
   }
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    const prevWidth = width;
+    const prevHeight = height;
+    const sceneEl = backCanvas.parentElement;
+    const rect = sceneEl ? sceneEl.getBoundingClientRect() : null;
+
+    width = Math.max(1, Math.round(rect ? rect.width : window.innerWidth));
+    height = Math.max(1, Math.round(rect ? rect.height : window.innerHeight));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     for (const canvas of [backCanvas, frontCanvas]) {
@@ -142,6 +147,18 @@
 
     backCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     frontCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Proportionally rescale existing flakes so snow immediately fills newly exposed area
+    if (prevWidth > 0 && prevHeight > 0 && (prevWidth !== width || prevHeight !== height)) {
+      const sx = width / prevWidth;
+      const sy = height / prevHeight;
+      for (const list of [backFlakes, frontFlakes]) {
+        for (let i = 0; i < list.length; i++) {
+          list[i].x *= sx;
+          list[i].y *= sy;
+        }
+      }
+    }
 
     syncFlakeCounts(true);
     if (reducedMotionQuery.matches) {
@@ -246,6 +263,10 @@
   });
 
   window.addEventListener("resize", resize);
+  if (typeof ResizeObserver !== "undefined" && backCanvas.parentElement) {
+    const ro = new ResizeObserver(resize);
+    ro.observe(backCanvas.parentElement);
+  }
 
   resize();
   if (reducedMotionQuery.matches) {
