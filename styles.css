@@ -1,0 +1,462 @@
+:root {
+  --snow-white: #fdfaf5;
+  --warm-gold: #f5d38c;
+  --warm-amber-glow: rgba(245, 198, 114, 0.32);
+  --twilight-deep: #0b1626;
+  --glass-bg: rgba(12, 24, 42, 0.36);
+  --glass-border: rgba(255, 250, 240, 0.16);
+  --glass-text: rgba(253, 250, 245, 0.84);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--twilight-deep);
+  color: var(--snow-white);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.scene {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  min-height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Full-bleed log cabin photograph */
+.backdrop {
+  position: absolute;
+  inset: -1.5%;
+  z-index: 0;
+  background-image: url("assets/holiday-cabin.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: scale(1.01);
+  animation: gentle-settle 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes gentle-settle {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.032) translate3d(-0.4%, -0.25%, 0);
+  }
+}
+
+/* Very light radial shading only in the upper-left sky & edges so the cabin and tree glow untouched */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 56% 48% at 22% 20%,
+      rgba(9, 19, 36, 0.36) 0%,
+      rgba(9, 19, 36, 0.14) 55%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 120% 110% at 55% 55%,
+      transparent 55%,
+      rgba(6, 13, 24, 0.42) 100%
+    );
+}
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.snow-canvas--back {
+  z-index: 2;
+}
+
+.snow-canvas--front {
+  z-index: 4;
+}
+
+/* Greeting typography tucked harmoniously into the open upper-left twilight sky */
+.greeting {
+  position: relative;
+  z-index: 3;
+  max-width: min(35rem, 86vw);
+  padding-top: clamp(2.1rem, 7vh, 5rem);
+  padding-left: clamp(1.75rem, 6.2vw, 6.25rem);
+  padding-right: 1.5rem;
+  user-select: none;
+  animation: greeting-reveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes greeting-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.greeting__ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
+  color: var(--warm-gold);
+  opacity: 0.9;
+}
+
+.greeting__line {
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(245, 211, 140, 0.78),
+    transparent
+  );
+}
+
+.greeting__star {
+  font-size: 0.75rem;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(245, 211, 140, 0.85);
+}
+
+.greeting__title {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(3rem, 6.4vw, 5.75rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--snow-white);
+  text-shadow:
+    0 2px 18px rgba(7, 16, 30, 0.55),
+    0 0 36px var(--warm-amber-glow);
+}
+
+.greeting__message {
+  margin-top: 1rem;
+  max-width: 28rem;
+  font-size: clamp(0.94rem, 1.18vw, 1.08rem);
+  font-weight: 300;
+  line-height: 1.62;
+  letter-spacing: 0.015em;
+  color: rgba(248, 243, 234, 0.9);
+  text-shadow: 0 1px 14px rgba(7, 16, 30, 0.72);
+}
+
+.greeting__signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-top: 1.25rem;
+  padding: 0.38rem 0.9rem 0.38rem 0.42rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: rgba(253, 250, 245, 0.92);
+  background: rgba(11, 22, 38, 0.28);
+  border: 1px solid rgba(255, 250, 240, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(5, 12, 24, 0.24);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.greeting__signature:hover {
+  transform: translateY(-1px);
+  background: rgba(11, 22, 38, 0.44);
+  border-color: rgba(245, 211, 140, 0.38);
+}
+
+.greeting__signature:focus-visible {
+  outline: 2px solid var(--warm-gold);
+  outline-offset: 3px;
+}
+
+.greeting__brand-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 250, 240, 0.28);
+  box-shadow: 0 2px 10px rgba(6, 14, 28, 0.42);
+  flex-shrink: 0;
+}
+
+.greeting__signoff {
+  font-size: clamp(0.8rem, 0.95vw, 0.88rem);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: rgba(248, 243, 234, 0.86);
+  text-shadow: 0 1px 10px rgba(7, 16, 30, 0.65);
+}
+
+.greeting__signoff strong {
+  font-weight: 500;
+  color: var(--warm-gold);
+}
+
+/* Minimal frosted-glass snowfall & music control dock */
+.control-dock {
+  position: fixed;
+  left: clamp(1.25rem, 3.2vw, 2.5rem);
+  bottom: clamp(1.25rem, 3.2vh, 2.25rem);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 2.5rem);
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(4, 10, 20, 0.28);
+  opacity: 0.82;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.controls:hover,
+.controls:focus-within,
+.controls.is-playing {
+  opacity: 1;
+  border-color: rgba(245, 211, 140, 0.34);
+}
+
+.control-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--glass-text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.control-btn:hover {
+  color: var(--snow-white);
+  background: rgba(255, 250, 240, 0.09);
+}
+
+.control-btn:focus-visible {
+  outline: 2px solid var(--warm-gold);
+  outline-offset: 2px;
+}
+
+.control-btn.is-active {
+  color: var(--twilight-deep);
+  background: rgba(253, 246, 232, 0.92);
+  font-weight: 500;
+}
+
+.control-btn--music {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.control-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+}
+
+.music-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.music-bars {
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 11px;
+  height: 11px;
+}
+
+.music-bars span {
+  display: block;
+  width: 2.2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  animation: music-wave 1.15s ease-in-out infinite;
+}
+
+.music-bars span:nth-child(1) {
+  height: 55%;
+  animation-delay: 0s;
+}
+
+.music-bars span:nth-child(2) {
+  height: 100%;
+  animation-delay: 0.22s;
+}
+
+.music-bars span:nth-child(3) {
+  height: 70%;
+  animation-delay: 0.42s;
+}
+
+@keyframes music-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.controls--music.is-playing .music-note-svg {
+  display: none;
+}
+
+.controls--music.is-playing .music-bars {
+  display: inline-flex;
+}
+
+.volume-wrap {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.55rem 0 0.25rem;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 3.6rem;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(253, 250, 245, 0.28);
+  outline: none;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--warm-gold);
+  box-shadow: 0 0 8px rgba(245, 211, 140, 0.65);
+  transition: transform 0.15s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: var(--warm-gold);
+  box-shadow: 0 0 8px rgba(245, 211, 140, 0.65);
+}
+
+.volume-slider:focus-visible {
+  outline: 2px solid var(--warm-gold);
+  outline-offset: 4px;
+}
+
+/* Portrait & tablet framing keeps the cabin, porch, and Christmas tree in view */
+@media (max-width: 900px) {
+  .backdrop {
+    background-position: 64% center;
+  }
+
+  .greeting {
+    padding-top: clamp(2rem, 6vh, 3.5rem);
+    padding-left: clamp(1.5rem, 5vw, 2.5rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .backdrop {
+    background-position: 68% center;
+  }
+
+  .greeting {
+    max-width: 92vw;
+    padding-top: 2rem;
+    padding-left: 1.4rem;
+  }
+
+  .greeting__message {
+    font-size: 0.88rem;
+  }
+
+  .control-dock {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 1rem;
+    justify-content: center;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
+    transform: scale(1.01);
+  }
+
+  .greeting {
+    animation: none;
+  }
+
+  .music-bars span {
+    animation: none;
+  }
+}
